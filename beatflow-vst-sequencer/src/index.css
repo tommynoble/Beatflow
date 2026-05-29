@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "SFMono-Regular", ui-monospace, SF Mono, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: "SFMono-Regular", ui-monospace, SF Mono, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Typography Token Rules specified in the request */
+.headline-lg {
+  font-family: "SFMono-Regular", ui-monospace, "SF Mono", monospace !important;
+  font-size: 36px !important;
+  font-weight: 200 !important;
+  line-height: 36px !important;
+  letter-spacing: -0.025em !important;
+  text-transform: none !important;
+}
+
+.body-md {
+  font-family: "SFMono-Regular", ui-monospace, "SF Mono", monospace !important;
+  font-size: 12px !important;
+  font-weight: 300 !important;
+  line-height: 16px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: none !important;
+}
+
+.label-md {
+  font-family: "SFMono-Regular", ui-monospace, "SF Mono", monospace !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+/* Custom retro styling elements */
+body {
+  background-color: #232426; /* Set to deep slate background as default for Live plugin look */
+  overflow-x: hidden;
+  color: #eeeeee;
+}
+
+/* 16 Column Grid support helper */
+.grid-cols-16 {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+}
+
+/* Custom scrollbars for the matrix sequencer blocks */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111215;
+}
+::-webkit-scrollbar-thumb {
+  background: #3e4147;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f45353;
+}
+
+/* Custom grainy physical texture over the control console */
+.physical-grain {
+  position: relative;
+}
+
+.physical-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: 5;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0%25 0%25 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%2523noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Embedded physical shadows from specifications */
+.console-plate {
+  box-shadow: 
+    rgba(160, 155, 140, 0.6) 6px 6px 14px 0px, 
+    rgba(255, 255, 255, 0.9) -6px -6px 14px 0px, 
+    rgba(180, 175, 160, 0.3) 1px 1px 2px 0px, 
+    rgba(255, 255, 255, 0.9) -1px -1px 2px 0px, 
+    rgba(255, 255, 255, 0.2) 1px 1px 2px 0px inset, 
+    rgba(0, 0, 0, 0.8) -1px -1px 2px 0px inset;
+}
+
+.bezel-outer-shell {
+  box-shadow: 
+    rgba(160, 155, 140, 0.6) 8px 8px 16px 0px inset, 
+    rgba(255, 255, 255, 0.9) -4px -4px 12px 0px inset, 
+    rgba(180, 175, 160, 0.3) 2px 2px 4px 0px inset;
+}
+
+.tactile-inset-shadow {
+  box-shadow: 
+    rgba(255, 255, 255, 0.8) 0px 2px 4px 0px inset, 
+    rgba(0, 0, 0, 0.05) 0px -2px 4px 0px inset;
+}

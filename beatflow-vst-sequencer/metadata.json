@@ -1,0 +1,6 @@
+{
+  "name": "BEATFLOW VST Sequencer",
+  "description": "An interactive, high-fidelity skeuomorphic Web-VST sequencer featuring true Web Audio drum synthesis, custom velocity controls, five aesthetic genre presets, and functional binary MIDI download compilation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

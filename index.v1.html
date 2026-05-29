@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BEATFLOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#1a1a2e;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  font-family:'Inter',sans-serif;
+}
+
+/* ── Plugin Shell ── */
+.plugin{
+  width:900px;
+  background:linear-gradient(180deg,#1e212a 0%,#101217 100%);
+  border-radius:20px;
+  border:1.5px solid rgba(54,60,76,0.25);
+  box-shadow:0 20px 60px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,255,255,0.04);
+  overflow:hidden;
+  padding:0 0 24px;
+}
+
+/* ── Header ── */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 32px 18px;
+}
+.logo{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;font-size:28px;letter-spacing:1px;color:#fff;
+}
+.logo span{color:#7a8599;}
+
+.genre-pill{
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#252934 0%,#181b22 100%);
+  border:1.5px solid #2d323f;
+  border-radius:50px;padding:10px 20px;
+  cursor:pointer;
+}
+.genre-pill .label{font-size:13px;color:#7a8599;font-weight:500;}
+.genre-pill .value{font-size:13px;color:#fff;font-weight:700;letter-spacing:0.5px;}
+.genre-pill svg{opacity:0.6;}
+
+.cloud-badge{display:flex;align-items:center;gap:8px;}
+.cloud-dot{width:8px;height:8px;border-radius:50%;background:#a855f7;box-shadow:0 0 10px #a855f7;}
+.cloud-text{font-size:11px;font-weight:600;color:#7a8599;letter-spacing:1px;}
+
+/* ── Sequencer Tray ── */
+.tray{
+  margin:0 24px;
+  background:linear-gradient(180deg,#13151b 0%,#191c23 100%);
+  border-radius:16px;
+  border:1.5px solid #0d0f13;
+  box-shadow:inset 0 6px 20px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.02);
+  padding:10px 14px 14px;
+}
+
+/* step column markers */
+.step-markers{
+  display:grid;
+  grid-template-columns:200px repeat(16,1fr);
+  margin-bottom:4px;
+}
+.step-markers span{
+  font-size:9px;color:#3a4155;text-align:center;font-weight:700;letter-spacing:1px;
+  visibility:hidden;
+}
+.step-markers span.show{visibility:visible;}
+
+/* ── Lane Row ── */
+.lane{
+  display:grid;
+  grid-template-columns:200px repeat(16,1fr);
+  align-items:center;
+  gap:4px;
+  margin-bottom:8px;
+}
+.lane:last-child{margin-bottom:0;}
+
+.lane-info{
+  display:flex;align-items:center;gap:10px;
+  padding:0 8px 0 4px;
+}
+.led{
+  width:7px;height:7px;border-radius:50%;
+  background:#39d353;
+  box-shadow:0 0 7px #39d353,0 0 14px rgba(57,211,83,0.3);
+  flex-shrink:0;
+}
+.lane-name{
+  font-size:11px;font-weight:700;color:#c8d0e8;
+  letter-spacing:1.8px;min-width:52px;
+}
+.waveform{flex:1;opacity:0.45;}
+
+/* ── Step Button ── */
+.step{
+  aspect-ratio:1;
+  border-radius:11px;
+  border:1px solid #191c24;
+  background:linear-gradient(160deg,#1e2130 0%,#12141b 100%);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .1s ease;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.step:hover{border-color:#2e3340;background:linear-gradient(160deg,#232736,#181b24);}
+.step.on{
+  background:linear-gradient(160deg,#2e3348 0%,#1f2336 100%);
+  border-color:#3d4560;
+  box-shadow:0 2px 4px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.08),inset 0 0 12px rgba(180,195,255,0.04);
+}
+.step.beat{border-color:#40485e;}
+.step svg{width:68%;height:68%;opacity:0.28;transition:opacity .1s;}
+.step.on svg{opacity:0.9;}
+.step.on.beat svg{opacity:1;}
+
+/* playhead highlight */
+.step.playing{
+  border-color:#6c7899 !important;
+  background:linear-gradient(160deg,#252a3a,#181d2c) !important;
+  box-shadow:0 0 8px rgba(108,120,153,0.25) !important;
+}
+
+/* ── Bottom Controls ── */
+.controls{
+  display:flex;align-items:center;gap:0;
+  padding:22px 32px 0;
+}
+
+.slider-group{flex:1;max-width:340px;margin-right:32px;}
+.slider-label{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:10px;
+}
+.slider-label .name{font-size:11px;font-weight:700;color:#7a8599;letter-spacing:1.5px;}
+.slider-label .val{font-size:13px;font-weight:600;color:#fff;}
+
+.track{
+  height:12px;border-radius:6px;
+  background:linear-gradient(180deg,#090a0d,#181b22);
+  border:1px solid #090a0d;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,0.6);
+  position:relative;cursor:pointer;
+}
+.fill{
+  height:100%;border-radius:6px;
+  background:linear-gradient(90deg,#2d3347,#3d4560);
+}
+.handle{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:52px;height:28px;border-radius:7px;
+  background:linear-gradient(180deg,#3a4050 0%,#1b1e26 100%);
+  border:1.5px solid #0b0c0e;
+  box-shadow:0 4px 8px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-left:-26px;
+}
+.grip{width:1.5px;height:14px;background:#4a5268;border-radius:1px;}
+.grip-center{width:2px;height:18px;background:#fff;border-radius:1px;box-shadow:0 0 8px #fff;}
+
+.drag-btn{
+  margin-left:auto;
+  display:flex;align-items:center;gap:14px;
+  background:#13151b;
+  border:1.5px solid #1f222b;
+  border-radius:14px;
+  padding:14px 22px;
+  cursor:grab;
+  transition:border-color .15s;
+}
+.drag-btn:hover{border-color:#303545;}
+.drag-icon{display:flex;gap:5px;}
+.drag-bar{width:4px;border-radius:2px;background:#2d323f;}
+.drag-text .title{font-size:13px;font-weight:700;color:#fff;letter-spacing:0.5px;}
+.drag-text .sub{font-size:11px;color:#4d5363;font-weight:500;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="plugin">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">BEAT<span>FLOW</span></div>
+
+    <div class="genre-pill">
+      <span class="label">Genre:</span>
+      <span class="value">MELODIC TRAP</span>
+      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+        <path d="M1 1L6 6L11 1" stroke="#7a8599" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="cloud-badge">
+      <div class="cloud-dot"></div>
+      <span class="cloud-text">CLOUD SYNC'D</span>
+    </div>
+  </div>
+
+  <!-- Tray -->
+  <div class="tray">
+    <!-- Step number markers -->
+    <div class="step-markers">
+      <span></span>
+      <span></span><span></span><span></span><span class="show">4</span>
+      <span></span><span></span><span></span><span class="show">8</span>
+      <span></span><span class="show">10</span><span></span><span class="show">12</span>
+      <span></span><span class="show">14</span><span></span><span class="show">16</span>
+    </div>
+
+    <!-- KICK row -->
+    <div class="lane" id="lane-kick">
+      <div class="lane-info">
+        <div class="led"></div>
+        <div class="lane-name">KICK</div>
+        <svg class="waveform" viewBox="0 0 80 24" fill="none">
+          <path d="M0,12 L5,12 L8,4 L12,20 L16,2 L20,22 L24,8 L28,16 L32,10 L36,14 L40,12 L44,12 L48,7 L52,17 L56,12 L60,12 L64,9 L68,15 L72,12 L76,12 L80,12" stroke="#4a5268" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- 16 steps: on = [0,4,8,12] -->
+    </div>
+
+    <!-- SNARE row -->
+    <div class="lane" id="lane-snare">
+      <div class="lane-info">
+        <div class="led"></div>
+        <div class="lane-name">SNARE</div>
+        <svg class="waveform" viewBox="0 0 80 24" fill="none">
+          <path d="M0,12 L5,12 L8,6 L12,18 L16,4 L20,20 L24,10 L28,14 L32,8 L36,16 L40,12 L44,12 L48,5 L52,19 L56,12 L60,12 L64,11 L68,13 L72,12 L76,12 L80,12" stroke="#4a5268" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- HI-HAT row -->
+    <div class="lane" id="lane-hihat">
+      <div class="lane-info">
+        <div class="led"></div>
+        <div class="lane-name">HI-HAT</div>
+        <svg class="waveform" viewBox="0 0 80 24" fill="none">
+          <path d="M0,12 L4,4 L8,20 L12,4 L16,20 L20,4 L24,20 L28,4 L32,20 L36,4 L40,20 L44,4 L48,20 L52,4 L56,20 L60,4 L64,20 L68,12 L72,12 L76,12 L80,12" stroke="#4a5268" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- PERC row -->
+    <div class="lane" id="lane-perc">
+      <div class="lane-info">
+        <div class="led"></div>
+        <div class="lane-name">PERC</div>
+        <svg class="waveform" viewBox="0 0 80 24" fill="none">
+          <path d="M0,12 L5,12 L9,8 L13,16 L17,6 L21,18 L25,10 L29,14 L33,12 L37,12 L41,9 L45,15 L49,12 L53,12 L57,8 L61,16 L65,12 L69,12 L73,12 L77,12 L80,12" stroke="#4a5268" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Controls -->
+  <div class="controls">
+    <!-- Complexity -->
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="name">COMPLEXITY</span>
+        <span class="val" id="cplx-val">70%</span>
+      </div>
+      <div class="track" id="cplx-track">
+        <div class="fill" id="cplx-fill" style="width:70%"></div>
+        <div class="handle" id="cplx-handle" style="left:70%">
+          <div class="grip"></div>
+          <div class="grip-center"></div>
+          <div class="grip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Groove -->
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="name">GROOVE</span>
+        <span class="val" id="grv-val">50%</span>
+      </div>
+      <div class="track" id="grv-track">
+        <div class="fill" id="grv-fill" style="width:50%"></div>
+        <div class="handle" id="grv-handle" style="left:50%">
+          <div class="grip"></div>
+          <div class="grip-center"></div>
+          <div class="grip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drag to DAW -->
+    <div class="drag-btn" draggable="true">
+      <div class="drag-icon">
+        <div class="drag-bar" style="height:28px"></div>
+        <div class="drag-bar" style="height:28px"></div>
+      </div>
+      <div class="drag-text">
+        <div class="title">DRAG OUT TO DAW</div>
+        <div class="sub">(MIDI / AUDIO STEMS)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SVG icons per lane ──
+const icons = {
+  kick: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="24" rx="17" ry="17" stroke="currentColor" stroke-width="2.5"/>
+    <ellipse cx="24" cy="24" rx="11" ry="11" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+    <line x1="10" y1="38" x2="7" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="38" y1="38" x2="41" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="7" y1="10" x2="11" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+    <line x1="41" y1="10" x2="37" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+  </svg>`,
+
+  snare: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="18" rx="16" ry="6" stroke="currentColor" stroke-width="2.2"/>
+    <line x1="8" y1="18" x2="8" y2="30" stroke="currentColor" stroke-width="2.2"/>
+    <line x1="40" y1="18" x2="40" y2="30" stroke="currentColor" stroke-width="2.2"/>
+    <ellipse cx="24" cy="30" rx="16" ry="6" stroke="currentColor" stroke-width="2.2"/>
+    <line x1="10" y1="30" x2="38" y2="30" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="2 2"/>
+    <line x1="10" y1="28" x2="38" y2="32" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <line x1="10" y1="32" x2="38" y2="28" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+  </svg>`,
+
+  hihat: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="16" rx="15" ry="4" stroke="currentColor" stroke-width="2"/>
+    <ellipse cx="24" cy="21" rx="15" ry="4" stroke="currentColor" stroke-width="2"/>
+    <line x1="24" y1="25" x2="24" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="24" cy="44" rx="4" ry="2" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+  </svg>`,
+
+  perc: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="12" rx="10" ry="4" stroke="currentColor" stroke-width="2"/>
+    <path d="M14 12 Q12 30 16 40" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M34 12 Q36 30 32 40" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="24" cy="40" rx="8" ry="3" stroke="currentColor" stroke-width="2"/>
+    <line x1="16" y1="40" x2="32" y2="40" stroke="currentColor" stroke-width="1.5"/>
+  </svg>`
+};
+
+// ── Pattern data (which steps are ON) ──
+const patterns = {
+  kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+  snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+  hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+  perc:  [0,0,1,0, 0,1,0,0, 0,0,0,1, 0,1,0,0],
+};
+
+// Beat markers (every 4th step, 0-indexed)
+const beatSteps = new Set([3,7,11,15]);
+
+function buildLane(laneEl, laneKey) {
+  const icon = icons[laneKey];
+  const pat  = patterns[laneKey];
+  pat.forEach((on, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'step' + (on ? ' on' : '') + (beatSteps.has(i) ? ' beat' : '');
+    btn.style.color = on ? '#b8c4e0' : '#2d3347';
+    btn.innerHTML = icon;
+    btn.addEventListener('click', () => {
+      const isOn = btn.classList.toggle('on');
+      btn.style.color = isOn ? '#b8c4e0' : '#2d3347';
+      pat[i] = isOn ? 1 : 0;
+    });
+    laneEl.appendChild(btn);
+  });
+}
+
+buildLane(document.getElementById('lane-kick'),  'kick');
+buildLane(document.getElementById('lane-snare'), 'snare');
+buildLane(document.getElementById('lane-hihat'), 'hihat');
+buildLane(document.getElementById('lane-perc'),  'perc');
+
+// ── Playhead animation ──
+let playStep = 0;
+let playing = false;
+const allLanes = ['kick','snare','hihat','perc'];
+
+function tick() {
+  allLanes.forEach(k => {
+    const steps = document.getElementById('lane-'+k).querySelectorAll('.step');
+    steps.forEach((s,i) => {
+      s.classList.toggle('playing', i === playStep);
+    });
+  });
+  playStep = (playStep + 1) % 16;
+}
+
+setInterval(tick, 125); // 120 BPM approx
+
+// ── Slider drag logic ──
+function makeSlider(trackId, fillId, handleId, valId) {
+  const track  = document.getElementById(trackId);
+  const fill   = document.getElementById(fillId);
+  const handle = document.getElementById(handleId);
+  const valEl  = document.getElementById(valId);
+  let dragging = false;
+
+  handle.addEventListener('mousedown', e => { dragging = true; e.preventDefault(); });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = track.getBoundingClientRect();
+    let pct = (e.clientX - rect.left) / rect.width;
+    pct = Math.max(0, Math.min(1, pct));
+    fill.style.width   = (pct*100) + '%';
+    handle.style.left  = (pct*100) + '%';
+    valEl.textContent  = Math.round(pct*100) + '%';
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+}
+
+makeSlider('cplx-track','cplx-fill','cplx-handle','cplx-val');
+makeSlider('grv-track', 'grv-fill', 'grv-handle',  'grv-val');
+</script>
+</body>
+</html>
